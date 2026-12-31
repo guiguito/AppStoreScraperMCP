@@ -186,7 +186,7 @@ Custom port:
 docker run --init -p 8080:8080 -e PORT=8080 app-store-scraper-mcp
 ```
 
-The Docker image runs in HTTP transport mode by default.
+The Docker image runs in HTTP transport mode by default. `GET /health` returns `{ "status": "healthy", "version": "…" }` for health checks.
 
 ## Tools Reference
 
@@ -208,6 +208,7 @@ Retrieve detailed information for a single app.
 | `lang` | string | no | — | IETF language tag (e.g. `"en-us"`, `"fr-fr"`) |
 | `ratings` | boolean | no | — | Include total ratings count and star histogram |
 | `subtitle` | boolean | no | — | Add the App Store subtitle (short tagline) |
+| `largestScreenshots` | boolean | no | — | Return each device's largest screenshot set, when the default ones are outdated |
 | `inAppPurchases` | boolean | no | — | Add the top in-app purchases (see [`apple_in_app_purchases`](#apple_in_app_purchases)) |
 
 **Returns:** Full App object with title, description, icon, screenshots, price, score, ratings, version, release notes, developer info, genres, content rating, supported devices, and more.
@@ -237,9 +238,10 @@ Browse ranked app collections (top free, top paid, new, grossing, etc.).
 | `category` | enum | no | — | Category key (see [Apple Categories](#apple-categories)) |
 | `country` | string | no | `"us"` | Two-letter ISO country code |
 | `lang` | string | no | — | IETF language tag |
-| `num` | number | no | `50` | Number of results (1-200) |
+| `num` | number | no | `50` | Number of results (1-200; past 100 only for `TOP_FREE_IOS`, and `TOP_PAID_IOS` with a category) |
 | `fullDetail` | boolean | no | — | Return full App objects instead of lightweight AppLite |
 | `subtitle` | boolean | no | — | With `fullDetail` only: add each app's App Store subtitle |
+| `largestScreenshots` | boolean | no | — | With `fullDetail` only: return each device's largest screenshot set, when the default ones are outdated |
 
 ---
 
@@ -257,6 +259,7 @@ Search apps by keyword.
 | `idsOnly` | boolean | no | — | Return only app IDs |
 | `fullDetail` | boolean | no | `false` | Return full App objects (~12 KB each) instead of compact cards |
 | `subtitle` | boolean | no | — | Add each app's App Store subtitle (one extra request per 99 apps) |
+| `largestScreenshots` | boolean | no | — | With `fullDetail` only: return each device's largest screenshot set, when the default ones are outdated |
 
 **Returns:** Compact app cards: id, appId, title, subtitle, url, icon, developer, developerId, genre, price, currency, free, score, reviews.
 
@@ -273,6 +276,7 @@ List all apps by a specific developer.
 | `lang` | string | no | — | IETF language tag |
 | `fullDetail` | boolean | no | `false` | Return full App objects (~12 KB each) instead of compact cards |
 | `subtitle` | boolean | no | — | Add each app's App Store subtitle (one extra request per 99 apps) |
+| `largestScreenshots` | boolean | no | — | With `fullDetail` only: return each device's largest screenshot set, when the default ones are outdated |
 
 **Returns:** Compact app cards: id, appId, title, subtitle, url, icon, developer, developerId, genre, price, currency, free, score, reviews.
 
@@ -303,6 +307,7 @@ Get "Customers Also Bought" related apps.
 | `lang` | string | no | — | IETF language tag |
 | `fullDetail` | boolean | no | `false` | Return full App objects (~12 KB each) instead of compact cards |
 | `subtitle` | boolean | no | — | Add each app's App Store subtitle (one extra request per 99 apps) |
+| `largestScreenshots` | boolean | no | — | With `fullDetail` only: return each device's largest screenshot set, when the default ones are outdated |
 
 **Returns:** Compact app cards: id, appId, title, subtitle, url, icon, developer, developerId, genre, price, currency, free, score, reviews.
 

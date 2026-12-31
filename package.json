@@ -20,9 +20,9 @@
     "@modelcontextprotocol/express": "^2.0.2",
     "@modelcontextprotocol/node": "^2.1.2",
     "@modelcontextprotocol/server": "^2.4.0",
-    "app-store-scraper-ts": "^0.5.0",
+    "app-store-scraper-ts": "^0.6.0",
     "express": "^5.3.0",
-    "google-play-scraper-ts": "^0.5.0",
+    "google-play-scraper-ts": "^0.6.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
