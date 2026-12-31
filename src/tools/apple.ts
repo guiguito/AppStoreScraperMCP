@@ -14,6 +14,16 @@ const subtitle = z
   .boolean()
   .optional()
   .describe("When true, adds each app's App Store subtitle (its short tagline): one extra request per 99 apps");
+const largestScreenshots = z
+  .boolean()
+  .optional()
+  .describe(
+    "When true, returns each device's largest screenshot set, for apps whose default screenshots are outdated (one extra request per 99 apps, shared with subtitle; the call fails if it fails)"
+  );
+// Cards carry no screenshots, so on list-style tools the option needs fullDetail.
+const listScreenshots = largestScreenshots.describe(
+  "With fullDetail only: returns each device's largest screenshot set, for apps whose default screenshots are outdated (one extra request per 99 apps, shared with subtitle)"
+);
 const fullDetail = z
   .boolean()
   .default(false)
@@ -55,6 +65,7 @@ Set \`ratings\` to true to include the star histogram (1-5 distribution), \`subt
           .optional()
           .describe("When true, includes total ratings count and star histogram in the result"),
         subtitle,
+        largestScreenshots,
         inAppPurchases: z
           .boolean()
           .optional()
@@ -92,7 +103,9 @@ Returns an object with:
       title: "List Apple App Store Apps",
       description: `Retrieve ranked app collections from the Apple App Store (top free, top paid, new, grossing, etc.).
 
-Returns an array of compact app cards (${CARD_FIELDS}; score and reviews only with fullDetail, as the charts feed lacks them). Set fullDetail to true for full App objects.`,
+Returns an array of compact app cards (${CARD_FIELDS}; score and reviews only with fullDetail, as the charts feed lacks them). Set fullDetail to true for full App objects.
+
+Ranks 101-200 exist only for TOP_FREE_IOS (any category or none) and TOP_PAID_IOS with a category; other charts stop at 100.`,
       inputSchema: z.object({
         collection: z.enum(keysOf(collection)).optional().describe("App Store collection to browse (default: TOP_FREE_IOS)"),
         category: z.enum(keysOf(category)).optional().describe("Category filter (e.g. 'GAMES', 'BUSINESS')"),
@@ -101,6 +114,7 @@ Returns an array of compact app cards (${CARD_FIELDS}; score and reviews only wi
         num: z.number().int().min(1).max(200).default(50).describe("Number of results to return (1-200, default: 50)"),
         fullDetail,
         subtitle: subtitle.describe("With fullDetail only: adds each app's App Store subtitle (one extra request per 99 apps)"),
+        largestScreenshots: listScreenshots,
       }),
       annotations: READ_ONLY,
     },
@@ -133,11 +147,12 @@ Returns an array of compact app cards (${CARD_FIELDS}). Set fullDetail to true f
           .describe("When true, returns only an array of app IDs instead of app objects"),
         fullDetail,
         subtitle,
+        largestScreenshots: listScreenshots,
       }),
       annotations: READ_ONLY,
     },
     async ({ fullDetail, ...params }) => {
-      const result = await search(params);
+      const result = await search({ ...params, largestScreenshots: fullDetail && params.largestScreenshots });
       if (fullDetail || params.idsOnly) return jsonResult(result);
       return jsonResult((result as App[]).map(appCard));
     }
@@ -156,11 +171,12 @@ Returns an array of compact app cards (${CARD_FIELDS}) for all apps by the given
         lang: z.string().optional().describe("IETF language tag"),
         fullDetail,
         subtitle,
+        largestScreenshots: listScreenshots,
       }),
       annotations: READ_ONLY,
     },
     async ({ fullDetail, ...params }) => {
-      const result = await developer(params);
+      const result = await developer({ ...params, largestScreenshots: fullDetail && params.largestScreenshots });
       return jsonResult(fullDetail ? result : result.map(appCard));
     }
   );
@@ -197,12 +213,13 @@ Provide either \`id\` (numeric) or \`appId\` (bundle identifier). Returns an arr
         lang: z.string().optional().describe("IETF language tag"),
         fullDetail,
         subtitle,
+        largestScreenshots: listScreenshots,
       }),
       annotations: READ_ONLY,
     },
     async ({ fullDetail, ...params }) => {
       requireIdOrAppId(params);
-      const result = await similar(params);
+      const result = await similar({ ...params, largestScreenshots: fullDetail && params.largestScreenshots });
       return jsonResult(fullDetail ? result : result.map(appCard));
     }
   );
@@ -217,7 +234,7 @@ Provide either \`id\` (numeric) or \`appId\` (bundle identifier).
 
 By default, returns a filtered array with essential fields only: id, version, userName, score, title, text, updated. Set \`fullDetail\` to true to get the complete raw Review objects (adds userUrl, url, voteSum, voteCount).
 
-Note: Apple limits review pages to 1-10.`,
+Note: Apple limits review pages to 1-10. version is missing when Apple's main feed comes back empty and the fallback answers.`,
       inputSchema: z.object({
         id: z.string().optional().describe("Numeric App Store ID. Provide this or appId."),
         appId: z.string().optional().describe("Bundle identifier. Provide this or id."),
