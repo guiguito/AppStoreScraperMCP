@@ -23,7 +23,7 @@ docker run --init -p 3000:3000 app-store-scraper-mcp
 
 This is an MCP (Model Context Protocol) server that wraps two app store scraper libraries into 22 tools (11 Apple, 11 Google) accessible via stdio or Streamable HTTP transport.
 
-**Entry point** (`src/index.ts`): Creates the `McpServer`, registers all tools, and selects transport based on `--http` flag or `TRANSPORT` env var. Stdio is default; HTTP mode uses `createMcpExpressApp()` (`@modelcontextprotocol/express`, DNS rebinding protection) with a stateless `NodeStreamableHTTPServerTransport` on `/mcp`, one `McpServer` per request.
+**Entry point** (`src/index.ts`): Creates the `McpServer`, registers all tools, and selects transport based on `--http` flag or `TRANSPORT` env var. Stdio is default; HTTP mode uses `createMcpExpressApp()` (`@modelcontextprotocol/express`, DNS rebinding protection) with a stateless `NodeStreamableHTTPServerTransport` on `/mcp`, one `McpServer` per request, plus `GET /health` for the deployment health check.
 
 **Tool files** (`src/tools/apple.ts`, `src/tools/google.ts`): Each exports a `register*Tools(server)` function that calls `server.registerTool()` for every scraper method. Both import the scraper packages directly and use their bundled types.
 

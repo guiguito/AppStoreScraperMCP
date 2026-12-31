@@ -54,6 +54,11 @@ async function runHttp() {
     res.status(405).set("Allow", "POST").json({ error: "Method not allowed. Use POST for MCP requests." });
   });
 
+  // Liveness probe for the reverse proxy / Coolify.
+  app.get("/health", (_req, res) => {
+    res.json({ status: "healthy", version });
+  });
+
   const port = parseInt(process.env.PORT || "3000", 10);
   // Express 5 hands listen errors (e.g. EADDRINUSE) to this callback instead of throwing.
   app.listen(port, host, (error?: Error) => {

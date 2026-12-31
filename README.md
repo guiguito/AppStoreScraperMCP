@@ -186,7 +186,7 @@ Custom port:
 docker run --init -p 8080:8080 -e PORT=8080 app-store-scraper-mcp
 ```
 
-The Docker image runs in HTTP transport mode by default.
+The Docker image runs in HTTP transport mode by default. `GET /health` returns `{ "status": "healthy", "version": "…" }` for health checks.
 
 ## Tools Reference
 
